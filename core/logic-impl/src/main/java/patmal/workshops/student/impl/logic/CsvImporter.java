@@ -3,15 +3,18 @@ package patmal.workshops.student.impl.logic;
 import org.apache.commons.csv.CSVFormat;
 import org.apache.commons.csv.CSVParser;
 import org.apache.commons.csv.CSVRecord;
-import patmal.workshops.api.logic.WorkshopSystem;
 import patmal.workshops.api.model.Student;
 import java.io.*;
+import org.springframework.beans.factory.annotation.Autowired;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.util.*;
 
-final class CsvImporter {
-    static List<Student> read(WorkshopSystem system, File source) {
+@org.springframework.stereotype.Component
+public final class CsvImporter {
+    private final StudentManager students;
+    @Autowired public CsvImporter(StudentManager students) { this.students = students; }
+    public List<Student> read(File source) {
         List<Student> result = new ArrayList<>();
         try (Reader reader = Files.newBufferedReader(source.toPath(), StandardCharsets.UTF_8);
              CSVParser parser = CSVFormat.DEFAULT.parse(reader)) {
@@ -25,7 +28,7 @@ final class CsvImporter {
             while (rows.hasNext()) {
                 CSVRecord row = rows.next();
                 if (row.size() != 3) throw new IllegalArgumentException("Expected three CSV values");
-                result.add(system.createStudent(row.get(0), row.get(1), row.get(2)));
+                result.add(students.createStudent(row.get(0), row.get(1), row.get(2)));
             }
             return result;
         } catch (UncheckedIOException e) {

@@ -13,7 +13,8 @@
         <maven.compiler.target>${java.version}</maven.compiler.target>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <api.version>2.0</api.version>
-        <tester.version>2.0</tester.version>
+        <tester.version>3.0</tester.version>
+        <spring.version>6.2.11</spring.version>
         <log4j.version>2.25.3</log4j.version>
         <gson.version>2.13.2</gson.version>
         <validator.version>1.10.1</validator.version>
@@ -23,6 +24,7 @@
         <exec.version>3.5.0</exec.version>
     </properties>
     <dependencyManagement><dependencies>
+        <dependency><groupId>org.springframework</groupId><artifactId>spring-framework-bom</artifactId><version>${spring.version}</version><type>pom</type><scope>import</scope></dependency>
         <dependency><groupId>patmal.workshops</groupId><artifactId>model</artifactId><version>${api.version}</version></dependency>
         <dependency><groupId>patmal.workshops</groupId><artifactId>logic</artifactId><version>${api.version}</version></dependency>
         <dependency><groupId>patmal.workshops</groupId><artifactId>workshop-tester</artifactId><version>${tester.version}</version></dependency>

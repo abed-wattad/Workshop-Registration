@@ -1,7 +1,6 @@
 package patmal.workshops.student.impl.logic;
 
 import patmal.workshops.student.impl.model.StudentImpl;
-import patmal.workshops.api.logic.WorkshopSystem;
 import patmal.workshops.api.model.*;
 import com.google.gson.*;
 import java.io.*;
@@ -10,7 +9,11 @@ import java.nio.file.Files;
 import java.util.*;
 
 /** Explicit JSON trees avoid circular references in the model. */
-final class JsonExporter {
+@org.springframework.stereotype.Component
+public final class JsonExporter {
+    private final RepositoryManager repository;
+    @org.springframework.beans.factory.annotation.Autowired
+    public JsonExporter(RepositoryManager repository) { this.repository = repository; }
     private static final Gson GSON = new GsonBuilder().serializeNulls().setPrettyPrinting().create();
 
     private static Map<String, Object> person(Person person) {
@@ -42,16 +45,16 @@ final class JsonExporter {
         if (includeWorkshop) data.put("workshop", workshop(team.getWorkshop(), true));
         return data;
     }
-    static void instructors(WorkshopSystem system, File file) {
+    public void instructors(File file) {
         List<Object> result = new ArrayList<>();
-        for (Instructor instructor : system.getInstructors()) {
+        for (Instructor instructor : repository.allInstructors()) {
             Map<String, Object> data = person(instructor);
             List<Object> workshops = new ArrayList<>();
-            for (Workshop workshop : system.getWorkshops()) {
+            for (Workshop workshop : repository.allWorkshops()) {
                 if (workshop.getInstructor() != instructor) continue;
                 Map<String, Object> item = workshop(workshop, false);
                 List<Object> teams = new ArrayList<>();
-                for (Team team : system.getTeams()) {
+                for (Team team : repository.allTeams()) {
                     if (team.getWorkshop() == workshop) teams.add(team(team, false, false));
                 }
                 item.put("teams", teams);
@@ -62,18 +65,18 @@ final class JsonExporter {
         }
         write(file, result);
     }
-    static void students(WorkshopSystem system, File file) {
+    public void students(File file) {
         List<Object> result = new ArrayList<>();
-        for (Student student : system.getStudents()) {
+        for (Student student : repository.allStudents()) {
             Map<String, Object> data = person(student);
             data.put("team", team(((StudentImpl) student).getTeam(), true, true));
             result.add(data);
         }
         write(file, result);
     }
-    static void teams(WorkshopSystem system, File file) {
+    public void teams(File file) {
         List<Object> result = new ArrayList<>();
-        for (Team team : system.getTeams()) result.add(team(team, true, false));
+        for (Team team : repository.allTeams()) result.add(team(team, true, false));
         write(file, result);
     }
     private static void write(File file, List<Object> data) {

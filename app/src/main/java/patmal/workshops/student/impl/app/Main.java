@@ -1,6 +1,7 @@
 package patmal.workshops.student.impl.app;
 
-import patmal.workshops.student.impl.logic.WorkshopSystemImpl;
+import patmal.workshops.student.impl.logic.WorkshopConfig;
+import org.springframework.context.annotation.AnnotationConfigApplicationContext;
 import patmal.workshops.api.logic.WorkshopSystem;
 import patmal.workshops.api.model.*;
 import org.apache.logging.log4j.*;
@@ -12,7 +13,8 @@ public final class Main {
     private static final Logger LOG = LogManager.getLogger(Main.class);
     public static void main(String[] args) throws IOException {
         if (args.length > 1) throw new IllegalArgumentException("Usage: java -jar workshop-cli.jar [students.csv]");
-        WorkshopSystem system = new WorkshopSystemImpl();
+        try (var context = new AnnotationConfigApplicationContext(WorkshopConfig.class)) {
+        WorkshopSystem system = context.getBean(WorkshopSystem.class);
         Instructor instructor = system.createInstructor("i1", "Dana Levi", "dana@example.com");
         Workshop java = system.createWorkshop("Java", "Java programming");
         Workshop maven = system.createWorkshop("Maven", "Build tools");
@@ -39,5 +41,6 @@ public final class Main {
         system.exportTeamsDataToJson(new File("teams.json"));
         LOG.info("Created demo with {} students; {} free", students.size(), system.getFreeStudents().size());
         LOG.info("Exported instructors.json, students.json and teams.json to {}", Path.of("").toAbsolutePath());
+        }
     }
 }
